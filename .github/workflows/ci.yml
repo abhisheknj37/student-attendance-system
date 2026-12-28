@@ -37,5 +37,24 @@ jobs:
         run: npm install
       - name: Run automated tests
         run: npm test
+      - name: Validate Docker Compose configuration
+        run: docker compose config
       - name: Build Docker image
         run: docker build -t student-attendance-system:ci .
+      - name: Start app and database with Compose
+        run: docker compose up -d --build
+      - name: Verify app health
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent http://localhost:3000/api/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Show running Compose services
+        run: docker compose ps
+      - name: Stop Compose services
+        if: always()
+        run: docker compose down -v
