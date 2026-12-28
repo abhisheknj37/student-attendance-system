@@ -4,38 +4,28 @@
 - Abhishek N J
 - Adarsh B H
 
-## Branching model
-- `main`: stable submission branch.
-- `feature/devops-ci-docker`: application, PostgreSQL, CI and Docker work.
-- `feature/project-docs`: architecture and project documentation.
-- Create short-lived branches for individual enhancements.
+## Working agreement
+- Keep main stable.
+- Create a feature branch for each focused change.
+- Use descriptive commit messages that explain the change.
+- Open pull requests to main and request review from the other member.
+- Run the application and automated tests before requesting review.
+- Merge only after review comments are addressed and CI is green.
 
-## Collaboration steps
-1. Pull the latest target branch.
-2. Create a feature branch.
-3. Make a focused change and run relevant tests.
-4. Commit using a message that describes the change.
-5. Push the feature branch and open a pull request.
-6. Ask the other member to review the pull request.
-7. Address review comments and wait for CI to pass.
-8. Merge the reviewed pull request.
-
-## Team responsibilities
-| Member | Suggested ownership |
+## Suggested ownership
+| Member | Primary responsibility |
 |---|---|
-| Abhishek N J | Backend/API, database integration, CI pipeline and tests |
-| Adarsh B H | Frontend, UI validation, deployment verification and review |
-| Both | Git conflict exercise, documentation, screenshots, report and demo |
+| Abhishek N J | Backend/API, automated tests, CI workflow |
+| Adarsh B H | Frontend, Docker/Compose, architecture and report |
 
-Each member must make genuine commits using their own GitHub account. Do not create commits under another member's identity.
+Both members should review code, validate the full workflow, and contribute commits.
+
+## Pull request checklist
+- [ ] Scope is focused and description is complete.
+- [ ] Tests were run and results are stated.
+- [ ] No passwords, tokens, or local database files are committed.
+- [ ] Reviewer has checked the code.
+- [ ] CI checks passed.
 
 ## Merge-conflict exercise
-For an authentic classroom demonstration:
-1. Both members branch from the same base commit.
-2. Both edit the same harmless line in `docs/conflict-demo.md) differently.
-3. Push both branches.
-4. Merge one branch first.
-5. Update the other branch from the new base and resolve the conflict.
-6. Run tests, commit the resolution and capture screenshots of the conflicting versions and final resolution.
-
-Do not manufacture reviewer comments or attribute work to a member who did not perform it.
+For the required documented conflict, both members should edit the same harmless documentation line on separate branches, merge one branch, then resolve the conflict in the other branch. Capture the conflict and resolution screenshots and explain the final resolution in the report.
