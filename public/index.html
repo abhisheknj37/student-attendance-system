@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AttendTrack | Student Attendance</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f7fb;color:#172033}
+    header{background:#172b4d;color:white;padding:24px max(5vw,20px)}main{max-width:980px;margin:32px auto;padding:0 20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+    section{background:white;padding:22px;border-radius:14px;box-shadow:0 5px 22px #182b4b12}
+    h1,h2{margin-top:0}label{display:block;margin:12px 0 5px}input,button{font:inherit;padding:10px 12px;border-radius:8px}
+    input{width:100%;border:1px solid #cbd5e1}button{margin-top:14px;border:0;background:#2563eb;color:white;cursor:pointer}
+    li{padding:8px 0;border-bottom:1px solid #e5eaf2}.muted{color:#64748b}#message{min-height:24px}
+  </style>
+</head>
+<body>
+<header><h1>AttendTrack</h1><div>Student Attendance Management System</div></header>
+<main>
+  <p class="muted">Manage classes and student records from one simple dashboard.</p>
+  <div class="grid">
+    <section>
+      <h2>Add a class</h2>
+      <form id="class-form">
+        <label for="code">Class code</label><input id="code" required placeholder="CS-101">
+        <label for="class-name">Class name</label><input id="class-name" required placeholder="Data Structures">
+        <label for="instructor">Instructor</label><input id="instructor" placeholder="Instructor name">
+        <button>Add class</button>
+      </form>
+    </section>
+    <section>
+      <h2>Add a student</h2>
+      <form id="student-form">
+        <label for="roll">Roll number</label><input id="roll" required>
+        <label for="student-name">Student name</label><input id="student-name" required>
+        <label for="email">Email</label><input id="email" type="email">
+        <label for="class-id">Class ID</label><input id="class-id" type="number" min="1" required>
+        <button>Add student</button>
+      </form>
+    </section>
+  </div>
+  <section style="margin-top:18px">
+    <h2>Classes</h2><ul id="classes"></ul>
+    <h2>Students</h2><ul id="students"></ul>
+    <p id="message" role="status" class="muted"></p>
+  </section>
+</main>
+<script>
+  const message = document.querySelector('#message');
+  async function api(path, options) {
+    const response = await fetch('/api' + path, {
+      headers: {'Content-Type':'application/json'}, ...options
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+  async function refresh() {
+    const [classes, students] = await Promise.all([api('/classes'), api('/students')]);
+    document.querySelector('#classes').innerHTML = classes.classes.map(c =>
+      '<li><strong>' + c.code + '</strong> — ' + c.name + ' (ID: ' + c.id + ')</li>').join('') || '<li>No classes yet.</li>';
+    document.querySelector('#students').innerHTML = students.students.map(s =>
+      '<li>' + s.roll_number + ' — ' + s.name + ' (' + s.class_code + ')</li>').join('') || '<li>No students yet.</li>';
+  }
+  document.querySelector('#class-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      await api('/classes', {method:'POST', body:JSON.stringify({
+        code:document.querySelector('#code').value,
+        name:document.querySelector('#class-name').value,
+        instructor:document.querySelector('#instructor').value
+      })});
+      event.target.reset(); message.textContent = 'Class added.'; await refresh();
+    } catch (error) { message.textContent = error.message; }
+  });
+  document.querySelector('#student-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      await api('/students', {method:'POST', body:JSON.stringify({
+        roll_number:document.querySelector('#roll').value,
+        name:document.querySelector('#student-name').value,
+        email:document.querySelector('#email').value,
+        class_id:Number(document.querySelector('#class-id').value)
+      })});
+      event.target.reset(); message.textContent = 'Student added.'; await refresh();
+    } catch (error) { message.textContent = error.message; }
+  });
+  refresh().catch(error => { message.textContent = error.message; });
+</script>
+</body>
+</html>
