@@ -1,8 +1,11 @@
 # AttendTrack deployment runbook
 
-## Local multi-container deployment
+## Prerequisites
+- Docker Engine with the Docker Compose plugin
+- Git
+- Node.js 24+ for running outside containers
 
-Requirements: Docker Engine and the Docker Compose plugin.
+## Validate and run the multi-container application
 
 From the repository root:
 
@@ -14,25 +17,45 @@ docker compose logs --tail=100 attendance-app
 docker compose logs --tail=100 db
 ```
 
-Open the web app at `http://localhost:3000` and health endpoint at `http://localhost:3000/api/health`.
+Open `http://localhost:3000`. Confirm the API health endpoint at `http://localhost:3000/api/health`.
 
-Compose starts the AttendTrack app and PostgreSQL 16. The app waits for the PostgreSQL health check. Both services share the user-defined bridge network `attendance-net`. Database files persist in the named volume `attendance_db_data`.
+Compose runs two services:
+- `attendance-app`: Node.js 24 / Express 5 web application and REST API.
+- `db`: PostgreSQL 16 database.
 
-Stop the services while preserving data:
+Both services use the user-defined bridge network `attendance-net`. The database persists in the named volume `attendance_db_data`. The app waits for the PostgreSQL health check before startup.
+
+## Inspect Docker resources
+
+```bash
+docker images
+docker ps
+docker compose ps
+docker network ls
+docker network inspect student-attendance-system_attendance-net
+docker volume ls
+docker volume inspect student-attendance-system_attendance_db_data
+```
+
+Compose-generated network/volume names can vary with the project name; inspect `docker network ls` and `docker volume ls` and use the actual names in the inspect commands. Capture genuine terminal screenshots for the report.
+
+## Stop the environment
+
+Stop services and preserve database records:
 
 ```bash
 docker compose down
 ```
 
-Remove the database volume only when you intend to erase stored attendance data:
+Delete the database volume only when you intentionally want to erase attendance records:
 
 ```bash
 docker compose down -v
 ```
 
-## Local development
+## Run locally without Docker
 
-Start PostgreSQL 16 and create a database/user. Copy `.env.example` to `.env`, set `DATABASE_URL`, then run:
+Start PostgreSQL 16 with the database credentials in `.env.example`, copy that file to `.env`, and configure `DATABASE_URL`.
 
 ```bash
 npm install
@@ -40,19 +63,19 @@ npm test
 npm start
 ```
 
-Do not commit `.env` or credentials.
+Do not commit `.env`, credentials, database files, or generated dependencies.
 
-## Docker Hub publishing
+## Publish to GitHub Container Registry
 
-1. Create a Docker Hub access token with repository write permission.
-2. In GitHub repository Settings → Secrets and variables → Actions, add:
-   - `DOCKERHUB_USERNAME`: your Docker Hub username.
-   - `DOCKERHUB_TOKEN`: your Docker Hub access token (not your account password).
-3. Create and push a version tag such as `v1.0.0`, or trigger the publishing workflow manually.
-4. Confirm that both `latest` and the version tag are visible in the Docker Hub repository.
+The workflow `.github/workflows/docker-publish.yml` publishes an image to GHCR when a tag matching `v*` is pushed or the workflow is manually started.
 
-The publishing workflow is configured. A registry push is not complete until credentials are supplied and a successful push is verified.
+1. Push a version tag, for example `git tag v1.0.0 && git push origin v1.0.0`, or run the workflow from GitHub Actions.
+2. Open the repository's Actions tab and confirm the **Publish container image** run succeeds.
+3. Open the repository owner's Packages page and verify the package and tag exist.
+4. Record the package URL and tag in the report.
 
-## Security notes
+The workflow is configured, but registry publication is not considered complete until a successful run and package are verified. It uses the repository's `GITHUB_TOKEN`; no Docker Hub credentials are required.
 
-The Compose credentials are demonstration-only. Change them before any shared/public deployment. The demo app does not implement authentication or role-based access, so do not expose it publicly or store real student personal data.
+## Safety and demo limitations
+
+The Compose credentials are demonstration-only. Change them before any shared/public deployment. This learning project does not include authentication or role-based access. Do not expose it publicly or store real student personal data.
