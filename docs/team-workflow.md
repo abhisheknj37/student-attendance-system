@@ -36,7 +36,7 @@ Use `docs/merge-conflict-lab.md`. Both team members must create separate branche
 ## Current integration record
 - PR #3 (Adarsh class attendance filter): merged into `feature/devops-ci-docker` after the full CI run passed. Eight commits are attributed to AdarshBH23. Abhishek's review action is recorded.
 - PR #1 (earlier main application PR): closed without merging after `main` received a separate SQLite upload.
-- PR #5 (clean main integration): integrates the validated PostgreSQL application into `main`; CI passed. A delegated technical review may be submitted using the connected Adarsh account at the repository owner's request; it must be labelled AI-assisted and is not independent personal attestation by Adarsh.
+- PR #5 (clean main integration): merged into `main` on 28 December 2026 after its CI passed. A delegated AI-assisted COMMENTED and APPROVED review was submitted through the connected Adarsh account at the user's request. This is disclosed in the review text and is not Adarsh's independent personal attestation; obtain his own review if faculty requires it.
 - PR #2 (earlier documentation branch): superseded by the consolidated documentation branch.
 - PR #4 (final documentation update): merged into `feature/devops-ci-docker` after CI passed.
-- PR #5 latest integration CI passed at run `52313627452`. The GHCR workflow is configured for pushes to `main` and version tags. Verify package publication after merge.
+- PR #5 final CI passed at run `52314679206`; post-merge main CI passed at `52315131288`. GHCR publish run `52315131167` succeeded for `main` and `latest` tags.

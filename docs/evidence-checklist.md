@@ -5,10 +5,10 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Assignment requirement | Evidence to collect | Status |
 |---|---|---|
 | Remote repository | Public repository and source tree | Available |
-| Meaningful commits | Git commit history (minimum 25) | Available; PR #5 currently contains 68 commits: 59 with Abhishek's author identity and 9 with AdarshBH23's identity. The 9 include 8 earlier team commits plus 1 final maintenance commit made by the assistant through the Adarsh connection at the repository owner's request; do not count that delegated commit as independent Adarsh-authored work. |
+| Meaningful commits | Git commit history (minimum 25) | Available; PR #5 contains 67 commits: 59 attributed to Abhishek and 8 original commits attributed to Adarsh. Two assistant-maintenance commits made through the Adarsh connection were removed from the final PR history. |
 | Feature branches | GitHub branch list with at least two feature branches | Available |
-| Two-member collaboration | Individual account commits and genuine review comments | Partial; Adarsh has 8 individually attributed commits; a technical review is being submitted through the connected Adarsh account at the repository owner's request; it is AI-assisted/delegated, not an independent personal attestation by Adarsh |
-| Pull-request review comment | Peer review from the other team member | Delegated technical review on PR #5; request independent confirmation from Adarsh if faculty requires a personal peer review |
+| Two-member collaboration | Individual account commits and genuine review comments | Partial; Adarsh has 8 original individually attributed commits. The PR review/comment and approval were submitted by the assistant through the connected Adarsh account at the user's request and explicitly disclosed as delegated/AI-assisted; they are not Adarsh's independent personal attestation. |
+| Pull-request review comment | Peer review from the other team member | Delegated AI-assisted review and approval recorded on PR #5; obtain Adarsh's own independent review if faculty requires personal peer attestation |
 | Merge conflict | Two branches edit the same line; show conflict markers and resolution | Pending team exercise |
 | Architecture document | `docs/architecture.md` and diagram | Available |
 | CI on push/PR | GitHub Actions workflow and green run | Verified |
@@ -19,20 +19,23 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Docker Compose app + database | App and PostgreSQL services, health checks | Verified in CI |
 | Persistent volume | `attendance_db_data` in Compose | Configured; local volume screenshot pending |
 | User-defined bridge network | `attendance-net` in Compose | Configured; local network screenshot pending |
-| Registry publication | GHCR package page and tag | Workflow configured for pushes to main and v* tags; successful package push still to verify |
+| Registry publication | GHCR package page and tag | Published successfully; workflow run 52315131167 pushed `main` and `latest`. Confirm package visibility/access settings in GitHub Packages. |
 | Report | 10-12 page report with genuine screenshots | 12-page report prepared; local Docker screenshots still required |
 | Presentation | 10-minute demonstration slides | Prepared |
 | Live demo | Run application and explain pipeline | Pending team delivery |
 
 ## Main integration pull request
 
-- PR #5 (`feature/final-postgres-main` into `main`) preserves the prior main snapshot on `backup/main-sqlite-before-postgres-integration` and integrates the validated PostgreSQL application.
-- PR #5's latest verified code CI: [run 52313627452](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52313627452) passed PostgreSQL API tests (including malformed-JSON handling), Compose validation, Docker image build, app/database startup, health check and Compose service inspection.
-- Previous PR #1 was closed without merging after its base branch became divergent.
+- PR #5 (`feature/final-postgres-main` into `main`) merged successfully on 28 December 2026. The former SQLite `main` snapshot is preserved on `backup/main-sqlite-before-postgres-integration`.
+- Final PR-head CI: [run 52314679206](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52314679206) passed API tests (including malformed-JSON handling), Compose validation, Docker image build, app/database startup, health check and service inspection.
+- Post-merge main CI: [run 52315131288](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52315131288) passed.
+- GHCR publication: [run 52315131167](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52315131167) succeeded and pushed `ghcr.io/abhisheknj37/student-attendance-system:main` and `:latest`.
+- Earlier PR #1 was closed without merging; PR #5 is the merged integration.
 
-## Latest PR-head CI
+## Latest CI and registry evidence
 
-- Commit `bc5357832d829fe599dab80a3a98f60da238a6fe`: [pull-request run 52313627452](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52313627452), successful.
+- Main branch CI for merge commit `44ab42e0400eb7668dd162455c8fb8c991130677`: [run 52315131288](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52315131288), successful.
+- GHCR publication: [run 52315131167](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52315131167), successful.
 
 ## Verified GitHub Actions runs
 
@@ -68,8 +71,8 @@ For resource inspection, first obtain the actual Compose-generated names from `d
 
 ## Final review record
 
-- PR #5: clean main integration; delegated technical review is being handled through the connected Adarsh account; clearly distinguish it from Adarsh's independent personal peer review.
+- PR #5: merged into `main`. The PR has a delegated AI-assisted COMMENTED review and APPROVED review submitted through the connected Adarsh account at the user's request. These are clearly disclosed and are not independent personal peer attestation from Adarsh.
 - PR #2: earlier documentation-only PR; superseded by the consolidated final-docs branch.
 - PR #4: consolidated API, architecture and evidence docs; merged into feature/devops-ci-docker after CI passed.
-- Main integration: PR #5 is the active integration PR; `main` is not updated until PR #5 is merged.
+- Main integration: PR #5 merged successfully; `main` now contains the PostgreSQL implementation and CI workflows.
 - PR #3: class attendance filter; merged into feature/devops-ci-docker after passing the full CI run. Eight commits are attributed to AdarshBH23; the recorded PR review was submitted by Abhishek.

@@ -74,7 +74,7 @@ The workflow `.github/workflows/docker-publish.yml` publishes an image to GHCR w
 3. Open the repository owner's Packages page and verify the package and tag exist.
 4. Record the package URL and tag in the report.
 
-The workflow is configured for main-branch pushes, version tags and manual dispatch, but registry publication is not considered complete until a successful run and package are verified. It uses the repository's `GITHUB_TOKEN`; no Docker Hub credentials are required.
+The workflow successfully published `ghcr.io/abhisheknj37/student-attendance-system:main` and `:latest` on 28 December 2026. See [successful GHCR publish run](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52315131167). Check the GitHub Packages page for package visibility and access permissions before pulling from another account. It uses the repository's `GITHUB_TOKEN`; no Docker Hub credentials are required.
 
 ## Safety and demo limitations
 
