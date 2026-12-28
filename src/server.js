@@ -93,7 +93,170 @@ export async function createApp({ databaseUrl } = {}) {
         return res.status(400).json({ error: 'student_id must be a positive integer.' });
       }
       params.push(studentId);
-      filters.push(`a.student_id = ${params.length}`);
+      filters.push('a.student_id = 
+    }
+    if (req.query.class_id !== undefined) {
+      const classId = Number(req.query.class_id);
+      if (!Number.isInteger(classId) || classId <= 0) {
+        return res.status(400).json({ error: 'class_id must be a positive integer.' });
+      }
+      params.push(classId);
+      filters.push('s.class_id = 
+    }
+    const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
+    const result = await pool.query(`
+      SELECT a.id, a.student_id, s.roll_number, s.name AS student_name,
+             c.id AS class_id, c.code AS class_code, a.date, a.status
+      FROM attendance a
+      JOIN students s ON s.id = a.student_id
+      JOIN classes c ON c.id = s.class_id
+      ${where}
+      ORDER BY a.date DESC, c.code, s.roll_number
+    `, params);
+    res.json({ attendance: result.rows });
+  });
+
+  app.post('/api/attendance', async (req, res) => {
+    const studentId = Number(req.body?.student_id);
+    const date = String(req.body?.date ?? '');
+    const status = String(req.body?.status ?? '').toLowerCase();
+    if (!Number.isInteger(studentId) || studentId <= 0 || !isValidDate(date) || !['present', 'absent', 'late'].includes(status)) {
+      return res.status(400).json({ error: 'Valid student_id, date and attendance status are required.' });
+    }
+    const student = await pool.query('SELECT id FROM students WHERE id = $1', [studentId]);
+    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    await pool.query(`
+      INSERT INTO attendance (student_id, date, status) VALUES ($1, $2, $3)
+      ON CONFLICT(student_id, date) DO UPDATE SET status = EXCLUDED.status
+    `, [studentId, date, status]);
+    res.status(201).json({ saved: true });
+  });
+
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
+  app.use(express.static(resolve(root, 'public')));
+  app.use((error, _req, res, _next) => {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error.' });
+  });
+  app.locals.pool = pool;
+  return app;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const app = await createApp();
+  const port = Number(process.env.PORT || 3000);
+  const server = app.listen(port, '0.0.0.0', () => console.log(`AttendTrack running on port ${port}`));
+  const stop = () => server.close(async () => { await app.locals.pool.end(); process.exit(0); });
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+}
+ + params.length);
+    }
+    if (req.query.class_id !== undefined) {
+      const classId = Number(req.query.class_id);
+      if (!Number.isInteger(classId) || classId <= 0) {
+        return res.status(400).json({ error: 'class_id must be a positive integer.' });
+      }
+      params.push(classId);
+      filters.push(`s.class_id = ${params.length}`);
+    }
+    const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
+    const result = await pool.query(`
+      SELECT a.id, a.student_id, s.roll_number, s.name AS student_name,
+             c.id AS class_id, c.code AS class_code, a.date, a.status
+      FROM attendance a
+      JOIN students s ON s.id = a.student_id
+      JOIN classes c ON c.id = s.class_id
+      ${where}
+      ORDER BY a.date DESC, c.code, s.roll_number
+    `, params);
+    res.json({ attendance: result.rows });
+  });
+
+  app.post('/api/attendance', async (req, res) => {
+    const studentId = Number(req.body?.student_id);
+    const date = String(req.body?.date ?? '');
+    const status = String(req.body?.status ?? '').toLowerCase();
+    if (!Number.isInteger(studentId) || studentId <= 0 || !isValidDate(date) || !['present', 'absent', 'late'].includes(status)) {
+      return res.status(400).json({ error: 'Valid student_id, date and attendance status are required.' });
+    }
+    const student = await pool.query('SELECT id FROM students WHERE id = $1', [studentId]);
+    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    await pool.query(`
+      INSERT INTO attendance (student_id, date, status) VALUES ($1, $2, $3)
+      ON CONFLICT(student_id, date) DO UPDATE SET status = EXCLUDED.status
+    `, [studentId, date, status]);
+    res.status(201).json({ saved: true });
+  });
+
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
+  app.use(express.static(resolve(root, 'public')));
+  app.use((error, _req, res, _next) => {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error.' });
+  });
+  app.locals.pool = pool;
+  return app;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const app = await createApp();
+  const port = Number(process.env.PORT || 3000);
+  const server = app.listen(port, '0.0.0.0', () => console.log(`AttendTrack running on port ${port}`));
+  const stop = () => server.close(async () => { await app.locals.pool.end(); process.exit(0); });
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+}
+ + params.length);
+    }
+    const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
+    const result = await pool.query(`
+      SELECT a.id, a.student_id, s.roll_number, s.name AS student_name,
+             c.id AS class_id, c.code AS class_code, a.date, a.status
+      FROM attendance a
+      JOIN students s ON s.id = a.student_id
+      JOIN classes c ON c.id = s.class_id
+      ${where}
+      ORDER BY a.date DESC, c.code, s.roll_number
+    `, params);
+    res.json({ attendance: result.rows });
+  });
+
+  app.post('/api/attendance', async (req, res) => {
+    const studentId = Number(req.body?.student_id);
+    const date = String(req.body?.date ?? '');
+    const status = String(req.body?.status ?? '').toLowerCase();
+    if (!Number.isInteger(studentId) || studentId <= 0 || !isValidDate(date) || !['present', 'absent', 'late'].includes(status)) {
+      return res.status(400).json({ error: 'Valid student_id, date and attendance status are required.' });
+    }
+    const student = await pool.query('SELECT id FROM students WHERE id = $1', [studentId]);
+    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    await pool.query(`
+      INSERT INTO attendance (student_id, date, status) VALUES ($1, $2, $3)
+      ON CONFLICT(student_id, date) DO UPDATE SET status = EXCLUDED.status
+    `, [studentId, date, status]);
+    res.status(201).json({ saved: true });
+  });
+
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
+  app.use(express.static(resolve(root, 'public')));
+  app.use((error, _req, res, _next) => {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error.' });
+  });
+  app.locals.pool = pool;
+  return app;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const app = await createApp();
+  const port = Number(process.env.PORT || 3000);
+  const server = app.listen(port, '0.0.0.0', () => console.log(`AttendTrack running on port ${port}`));
+  const stop = () => server.close(async () => { await app.locals.pool.end(); process.exit(0); });
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+}
+ + params.length);
     }
     if (req.query.class_id !== undefined) {
       const classId = Number(req.query.class_id);
