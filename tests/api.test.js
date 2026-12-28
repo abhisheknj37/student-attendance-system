@@ -1,4 +1,4 @@
-import { describe, it, before, after } from 'node:test';
+import { describe, it, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/server.js';
 
@@ -13,6 +13,10 @@ describe('AttendTrack API', () => {
         resolve();
       });
     });
+  });
+
+  beforeEach(async () => {
+    await app.locals.pool.query('TRUNCATE TABLE attendance, students, classes RESTART IDENTITY CASCADE');
   });
 
   after(async () => {
