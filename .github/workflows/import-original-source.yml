@@ -56,6 +56,11 @@ jobs:
           print(f"Validated and extracted {len(names)} files ({len(data)} bytes).")
           PY
 
+      - name: Preserve exact uploaded ZIP and clean transfer parts
+        run: |
+          cp /tmp/student-attendance-system.zip .source-archive/student-attendance-system.zip
+          rm -f .source-archive/part-*.b64 .source-archive/READY
+
       - name: Add import notes
         run: |
           cat > original-source/IMPORT_NOTES.md <<'EOF'
@@ -101,7 +106,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add original-source
+          git add original-source .source-archive
           if git diff --cached --quiet; then
             echo "No source files changed; nothing to commit."
           else
