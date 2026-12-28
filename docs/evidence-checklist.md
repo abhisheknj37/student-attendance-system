@@ -5,7 +5,7 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Assignment requirement | Evidence to collect | Status |
 |---|---|---|
 | Remote repository | Public repository and source tree | Available |
-| Meaningful commits | Git commit history (minimum 25) | Available; PR #1 contains 57 commits (49 Abhishek, 8 Adarsh); development branch history contains 58 (50 Abhishek, 8 Adarsh), including the initial repository commit |
+| Meaningful commits | Git commit history (minimum 25) | Available; PR #1 contains 62 commits (49 Abhishek, 8 Adarsh); development branch history contains 58 (50 Abhishek, 8 Adarsh), including the initial repository commit |
 | Feature branches | GitHub branch list with at least two feature branches | Available |
 | Two-member collaboration | Individual account commits and genuine review comments | Partial; Adarsh has 8 individually attributed commits in PR #3; PR #1 still awaits his review |
 | Pull-request review comment | Review submitted by the other team member | Pending for PR #1 |
