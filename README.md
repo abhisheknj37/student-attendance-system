@@ -1,24 +1,24 @@
-# AttendTrack — Student Attendance System
+# AttendTrack - Student Attendance System
 
-Foundations of DevOps (24BECSE533), Semester V.
+**Course:** Foundations of DevOps (24BECSE533), Semester V  
+**Team:** Abhishek N J and Adarsh B H
 
-## Team
-- Abhishek N J
-- Adarsh B H
-
-## Application
-AttendTrack is a browser-based student attendance system built with Node.js, Express and PostgreSQL. It supports class and student registration, attendance marking, attendance history and filtering.
+## Overview
+AttendTrack is a browser-based student attendance management application. The HTML/CSS/JavaScript interface is served by an Express application. The REST API manages classes, students and attendance records stored in PostgreSQL.
 
 ## Technology stack
 - Node.js 24 and Express 5
 - PostgreSQL 16
 - HTML, CSS and browser JavaScript
 - Node.js built-in test runner
-- GitHub Actions
+- Git and GitHub pull requests
+- GitHub Actions CI
 - Docker and Docker Compose
+- GitHub Container Registry (GHCR) publishing workflow
 
-## Run the application with Docker Compose
-Install Docker Engine and the Docker Compose plugin, then run:
+## Run with Docker Compose
+
+Install Docker Engine and the Docker Compose plugin. From the project root:
 
 ```bash
 docker compose up --build -d
@@ -26,18 +26,15 @@ docker compose ps
 docker compose logs -f attendance-app
 ```
 
-Open http://localhost:3000. Health check: http://localhost:3000/api/health
+Open `http://localhost:3000`. Check health at `http://localhost:3000/api/health`.
 
-Compose starts two services:
-- `attendance-app`: AttendTrack web app and REST API.
-- `db`: PostgreSQL 16 database.
+Compose runs `attendance-app` and `db` (PostgreSQL 16). Both are connected to the user-defined bridge network `attendance-net`. PostgreSQL data is stored in the named volume `attendance_db_data`.
 
-PostgreSQL data is persisted in the named `attendance_db_data` volume. Both services use the user-defined `attendance-net` bridge network.
-
-Stop the services with `docker compose down`. This preserves the database volume. Use `docker compose down -v` only when you intend to delete the stored database.
+Stop the services with `docker compose down`. This preserves database data. Use `docker compose down -v` only when intentionally deleting the volume.
 
 ## Run locally
-Start PostgreSQL first and create a database/user matching the connection string. Copy `.env.example` to `.env`, then set `DATABASE_URL` to your local PostgreSQL connection.
+
+Start PostgreSQL, copy `.env.example` to `.env`, and configure `DATABASE_URL`.
 
 ```bash
 npm install
@@ -45,21 +42,23 @@ npm test
 npm start
 ```
 
-Open http://localhost:3000. Do not commit `.env` or passwords.
+Do not commit `.env` or credentials.
 
-## API documentation
-See [docs/api.md](docs/api.md) for endpoint details and examples.
+## API
+See [docs/api.md](docs/api.md) for endpoint details. The attendance history endpoint supports date, student ID and class ID filters.
 
 ## CI/CD
-GitHub Actions runs on pushes to `main` and feature branches, and on pull requests targeting `main`. It starts a PostgreSQL service, installs dependencies, runs the automated API tests and builds the Docker image.
+The **Student Attendance CI** workflow runs automated PostgreSQL-backed API tests, validates Docker Compose, builds a Docker image, starts the Compose stack, and checks the health endpoint. Pushes to `main` and `feature/**` branches trigger CI; pull requests targeting `main` also trigger it.
 
-Docker Hub publishing is configured in `.github/workflows/docker-publish.yml`. Add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as GitHub Actions repository secrets before running the publishing workflow.
+The **Publish container image** workflow publishes to GHCR on a `v*` tag or manual dispatch. See [docs/deployment-runbook.md](docs/deployment-runbook.md). Registry publication is only complete after the workflow succeeds and the package is visible.
 
 ## Team workflow
 1. Create a focused feature branch.
-2. Make meaningful code changes and commits using your own GitHub account.
-3. Run tests and verify the application.
-4. Open a pull request with a clear summary.
-5. Ask the other team member to review it and address feedback before merging.
+2. Commit meaningful changes using your own GitHub account.
+3. Run the application and tests.
+4. Open a pull request with a clear description.
+5. Request a review from the other member, address feedback, and merge after approval and green CI.
 
-Do not commit secrets, environment files, database data or generated dependencies.
+See [docs/team-workflow.md](docs/team-workflow.md) and [docs/evidence-checklist.md](docs/evidence-checklist.md).
+
+Never commit passwords, tokens, environment files, local database files or generated dependencies.

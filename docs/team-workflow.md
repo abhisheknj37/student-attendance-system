@@ -5,27 +5,35 @@
 - Adarsh B H
 
 ## Working agreement
-- Keep main stable.
-- Create a feature branch for each focused change.
+- Keep `main` as the stable submission branch.
+- Create a focused feature branch for each change.
 - Use descriptive commit messages that explain the change.
-- Open pull requests to main and request review from the other member.
-- Run the application and automated tests before requesting review.
-- Merge only after review comments are addressed and CI is green.
+- Make commits while signed into the GitHub account of the person who actually performed the work.
+- Open a pull request with a clear scope, testing notes and screenshots where relevant.
+- The other member reviews the code and submits a genuine review/comment.
+- Address feedback and verify green CI before merging.
+- Do not create artificial commits, fake reviews or fabricated evidence to inflate contribution history.
 
 ## Suggested ownership
 | Member | Primary responsibility |
 |---|---|
-| Abhishek N J | Backend/API, automated tests, CI workflow |
-| Adarsh B H | Frontend, Docker/Compose, architecture and report |
+| Abhishek N J | Backend/API, integration tests, GitHub Actions and release coordination |
+| Adarsh B H | Frontend improvements, attendance history filtering, Docker/Compose validation and peer reviews |
 
-Both members should review code, validate the full workflow, and contribute commits.
+Both members should understand the application, run the tests, inspect containers and participate in the final demo.
 
 ## Pull request checklist
-- [ ] Scope is focused and description is complete.
-- [ ] Tests were run and results are stated.
-- [ ] No passwords, tokens, or local database files are committed.
-- [ ] Reviewer has checked the code.
-- [ ] CI checks passed.
+- [ ] Scope is focused and the description explains the change.
+- [ ] The author ran relevant tests.
+- [ ] No passwords, tokens, environment files or local database files are committed.
+- [ ] The other member reviewed the code and left feedback.
+- [ ] CI passed for the exact PR head commit.
+- [ ] The PR is merged only after the above checks are completed.
 
-## Merge-conflict exercise
-For the required documented conflict, both members should edit the same harmless documentation line on separate branches, merge one branch, then resolve the conflict in the other branch. Capture the conflict and resolution screenshots and explain the final resolution in the report.
+## Merge-conflict lab
+Use `docs/merge-conflict-lab.md`. Both team members must create separate branches from the same base commit, edit the same harmless documentation line differently, merge one branch, then update and resolve the other branch. Save actual screenshots of conflict markers, resolution, commits and PRs.
+
+## Current integration record
+- PR #3 (Adarsh class attendance filter): merged into `feature/devops-ci-docker` after the full CI run passed. Abhishek's review action is recorded; the team should still discuss the change together.
+- PR #1 (main application and DevOps pipeline): open and awaiting a genuine review from Adarsh.
+- PR #2 (earlier documentation branch): superseded by the consolidated documentation branch and should not be merged independently without checking for duplicate/conflicting docs.
