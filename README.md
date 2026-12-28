@@ -1,30 +1,58 @@
 # AttendTrack — Student Attendance System
 
-Foundations of DevOps (24BECSE533), Semester V.
+Full-stack Student Attendance System built with a modern accessible HTML/CSS/JS frontend, Node.js (Express + built-in `node:sqlite`) backend, and Docker Compose configuration.
 
-## Team
-- Abhishek N J
-- Adarsh B H
+## Features
 
-## Project
-A student attendance web application. The intended stack in the submitted project archive is Node.js, Express, SQLite, HTML, CSS and JavaScript.
+- **Daily Attendance Roll Call**: Select any class and date, mark students as **Present**, **Late**, or **Absent** with optional remarks, use quick bulk actions (*Mark All Present* / *Mark All Absent*), and view live session counts.
+- **Class & Student Management**: Full CRUD for classes and enrolled students with search/filtering and cascade deletion.
+- **Analytics & Low-Attendance Alerts**: Automatic attendance percentage calculation per student and class, `< 75%` low-attendance watchlist, session history navigation, and CSV report export.
+- **DevOps Ready**: Includes a multi-layer `Dockerfile` (`node:24-alpine`, non-root user, healthcheck) and `docker-compose.yml` with persistent SQLite volume storage.
 
-## DevOps objectives
-- Git-based collaboration using feature branches and pull requests.
-- Automated build and tests with GitHub Actions.
-- Docker containerization and Docker Compose.
-- Persistent data using a Docker volume and app/database networking.
-- Docker image publication to a registry.
+## Running Locally
 
-## Current repository status
-This repository was initially empty. The application source needs to be added from the supplied `student-attendance-system.zip` archive before build/test and container workflows can be validated.
+Requires **Node.js 24+** (uses built-in `node:sqlite`).
 
-## Local setup
-After adding the application source, follow its package scripts and environment instructions. Do not commit secrets, local databases, or environment files.
+```bash
+npm install
+npm start
+```
 
-## Team workflow
-1. Create a feature branch.
-2. Make a focused, meaningful change.
-3. Run tests locally.
-4. Open a pull request to `main`.
-5. Have the other team member review it before merging.
+Open `http://localhost:3000` in your browser. Sample classes, students, and recent attendance sessions are automatically seeded on first run when the database is empty.
+
+## Running Tests
+
+```bash
+npm test
+```
+
+## Running with Docker Compose
+
+```bash
+docker compose up --build -d
+```
+
+Stop containers while preserving the SQLite volume:
+
+```bash
+docker compose down
+```
+
+## API Endpoints
+
+| Method | Path | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service and database health check |
+| `GET` | `/api/classes` | List classes with student & attendance stats |
+| `POST` | `/api/classes` | Create a class |
+| `PUT` | `/api/classes/:id` | Update a class |
+| `DELETE` | `/api/classes/:id` | Delete a class and its records |
+| `GET` | `/api/students` | List students (supports `classId` and `q`) |
+| `POST` | `/api/students` | Enroll a student |
+| `PUT` | `/api/students/:id` | Update a student |
+| `DELETE` | `/api/students/:id` | Remove a student |
+| `GET` | `/api/attendance` | Get roster & statuses for `classId` and `date` |
+| `POST` | `/api/attendance/bulk` | Save/upsert daily attendance records |
+| `GET` | `/api/attendance/summary` | Cumulative stats & `<75%` watchlist |
+| `GET` | `/api/attendance/history` | Recent attendance sessions by date |
+| `GET` | `/api/attendance/export` | Download CSV attendance report |
