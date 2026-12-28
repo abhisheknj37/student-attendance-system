@@ -1,0 +1,110 @@
+name: Import and verify original AttendTrack source
+
+on:
+  push:
+    branches: [feature/upload-original-source]
+    paths:
+      - ".source-archive/READY"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout import branch
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Reassemble and validate uploaded ZIP
+        run: |
+          python - <<'PY'
+          import base64
+          import pathlib
+          import zipfile
+
+          archive_dir = pathlib.Path(".source-archive")
+          parts = sorted(archive_dir.glob("part-*.b64"))
+          if not parts:
+              raise SystemExit("No archive parts were uploaded.")
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
+          data = base64.b64decode(encoded, validate=True)
+          archive = pathlib.Path("/tmp/student-attendance-system.zip")
+          archive.write_bytes(data)
+
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity check failed at: {bad}")
+              names = [n for n in z.namelist() if not n.endswith("/")]
+              required = {
+                  "package.json", "package-lock.json", "README.md",
+                  "Dockerfile", "docker-compose.yml", "public/index.html",
+                  "public/app.js", "public/styles.css", "src/db.js",
+                  "src/server.js", "src/routes/attendance.js",
+                  "src/routes/classes.js", "src/routes/students.js",
+                  "tests/api.test.js"
+              }
+              missing = required.difference(names)
+              if missing:
+                  raise SystemExit("ZIP is missing required paths: " + ", ".join(sorted(missing)))
+              z.extractall("original-source")
+          print(f"Validated and extracted {len(names)} files ({len(data)} bytes).")
+          PY
+
+      - name: Add import notes
+        run: |
+          cat > original-source/IMPORT_NOTES.md <<'EOF'
+          # Original source import
+
+          This directory preserves the original uploaded SQLite edition of AttendTrack. It is kept separate from the repository-root PostgreSQL edition so the two variants do not overwrite each other's dependencies, database configuration, or frontend.
+
+          ## Run this edition
+
+          Requirements: Node.js 24+ and Docker with Compose.
+
+          ```bash
+          cd original-source
+          npm ci
+          npm test
+          npm start
+          ```
+
+          Open http://localhost:3000.
+
+          For containers, from this directory run `docker compose up --build -d`. This edition persists SQLite data in its named Docker volume.
+
+          The original edition includes class/student CRUD, daily roll call, bulk attendance marking, attendance summaries, low-attendance watchlist, session history and CSV export as documented in its README.
+          EOF
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install original edition dependencies
+        working-directory: original-source
+        run: npm ci
+
+      - name: Run original edition tests
+        working-directory: original-source
+        run: npm test
+
+      - name: Build original edition Docker image
+        run: docker build -t attendtrack-original:ci original-source
+
+      - name: Commit imported original source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add original-source
+          if git diff --cached --quiet; then
+            echo "No source files changed; nothing to commit."
+          else
+            git commit -m "import: add complete original SQLite AttendTrack source"
+            git push origin HEAD:feature/upload-original-source
+          fi
