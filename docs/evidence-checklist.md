@@ -5,9 +5,9 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Assignment requirement | Evidence to collect | Status |
 |---|---|---|
 | Remote repository | Public repository and source tree | Available |
-| Meaningful commits | Git commit history (minimum 25) | Available; PR #1 contains 48 commits from the repository owner |
+| Meaningful commits | Git commit history (minimum 25) | Available; PR #1 contains 57 commits (49 Abhishek, 8 Adarsh); development branch history contains 58 (50 Abhishek, 8 Adarsh), including the initial repository commit |
 | Feature branches | GitHub branch list with at least two feature branches | Available |
-| Two-member collaboration | Individual account commits and genuine review comments | Partial; Adarsh has 8 commits in PR #3; PR #1 awaits his review |
+| Two-member collaboration | Individual account commits and genuine review comments | Partial; Adarsh has 8 individually attributed commits in PR #3; PR #1 still awaits his review |
 | Pull-request review comment | Review submitted by the other team member | Pending for PR #1 |
 | Merge conflict | Two branches edit the same line; show conflict markers and resolution | Pending team exercise |
 | Architecture document | `docs/architecture.md` and diagram | Available |
@@ -19,8 +19,8 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Docker Compose app + database | App and PostgreSQL services, health checks | Verified in CI |
 | Persistent volume | `attendance_db_data` in Compose | Configured; local volume screenshot pending |
 | User-defined bridge network | `attendance-net` in Compose | Configured; local network screenshot pending |
-| Registry publication | GHCR package page and tag | Workflow configured; successful package push still to verify |
-| Report | 10-12 page report with genuine screenshots | Report prepared; replace evidence slots with local screenshots |
+| Registry publication | GHCR package page and tag | Workflow configured for pushes to main and v* tags; successful package push still to verify |
+| Report | 10-12 page report with genuine screenshots | 12-page report prepared; local Docker screenshots still required |
 | Presentation | 10-minute demonstration slides | Prepared |
 | Live demo | Run application and explain pipeline | Pending team delivery |
 
@@ -60,4 +60,6 @@ For resource inspection, first obtain the actual Compose-generated names from `d
 
 - PR #1: main application / DevOps stack; awaits Adarsh's genuine review.
 - PR #2: earlier documentation-only PR; superseded by the consolidated final-docs branch.
-- PR #3: class attendance filter; merged into the development branch after passing the full CI run. The review action was submitted from the repository owner's account.
+- PR #4: consolidated API, architecture and evidence docs; merged into feature/devops-ci-docker after CI passed.
+- Main integration: PR #1 remains open and main still needs the application merge.
+- PR #3: class attendance filter; merged into feature/devops-ci-docker after passing the full CI run. Eight commits are attributed to AdarshBH23; the recorded PR review was submitted by Abhishek.
