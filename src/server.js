@@ -150,4 +150,3 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }
- + params.length);
