@@ -93,12 +93,20 @@ export async function createApp({ databaseUrl } = {}) {
         return res.status(400).json({ error: 'student_id must be a positive integer.' });
       }
       params.push(studentId);
-      filters.push(`a.student_id = $${params.length}`);
+      filters.push(`a.student_id = ${params.length}`);
+    }
+    if (req.query.class_id !== undefined) {
+      const classId = Number(req.query.class_id);
+      if (!Number.isInteger(classId) || classId <= 0) {
+        return res.status(400).json({ error: 'class_id must be a positive integer.' });
+      }
+      params.push(classId);
+      filters.push(`s.class_id = ${params.length}`);
     }
     const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
     const result = await pool.query(`
       SELECT a.id, a.student_id, s.roll_number, s.name AS student_name,
-             c.code AS class_code, a.date, a.status
+             c.id AS class_id, c.code AS class_code, a.date, a.status
       FROM attendance a
       JOIN students s ON s.id = a.student_id
       JOIN classes c ON c.id = s.class_id
