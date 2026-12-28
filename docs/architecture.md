@@ -1,43 +1,51 @@
 # DevOps Architecture — AttendTrack
 
-## Project overview
-AttendTrack is a web-based Student Attendance System. The submitted application archive describes a Node.js and Express backend, a browser-based HTML/CSS/JavaScript frontend, and SQLite persistence.
+## 1. Application overview
+AttendTrack is a student attendance management application. A browser-based HTML, CSS and JavaScript interface sends JSON requests to a Node.js and Express REST API. PostgreSQL stores class, student and attendance data.
 
-## Main components
-- Frontend: Browser UI served as static assets by Express.
-- Backend: Node.js with Express REST endpoints for classes, students, attendance, summaries, and CSV export.
-- Database: SQLite database file stored in a persistent data directory.
-- Version control: Git and GitHub branches/pull requests.
-- CI: GitHub Actions checks source changes on pushes and pull requests.
-- Container runtime: Docker image, with Docker Compose used for local deployment.
+## 2. Components
+- **Frontend:** Static browser interface served by Express. It supports class registration, student registration, attendance marking and date-filtered attendance history.
+- **Backend:** Node.js 24 and Express 5. Routes validate request data and provide REST endpoints for health, classes, students and attendance.
+- **Database:** PostgreSQL 16. Relational tables use primary keys, foreign keys, unique constraints and attendance status checks.
+- **Version control:** Git branches and GitHub pull requests support change isolation and review.
+- **CI:** GitHub Actions installs dependencies, runs integration tests against PostgreSQL, and builds the Docker image.
+- **Container runtime:** Docker Compose runs the app and database as separate services.
 
-## DevOps lifecycle
-1. Plan: Identify attendance workflows and split tasks between team members.
-2. Code: Implement UI, REST endpoints, and database operations in feature branches.
-3. Build: Install Node dependencies and build the Docker image.
-4. Test: Run automated API tests using Node's built-in test runner.
-5. Release: Review and merge pull requests into main.
-6. Deploy: Run the app through Docker Compose.
-7. Operate: Monitor container health and application logs.
-8. Monitor: Use the /api/health endpoint and CI run results as feedback.
-
-## Collaboration and feedback
-Abhishek N J and Adarsh B H work on separate, focused branches. Each pull request should explain its change and be reviewed by the other team member before merge. CI feedback is used to fix failing builds before merging.
-
-## Architecture flow
+## 3. Architecture diagram
 ```mermaid
 flowchart LR
-  Dev[Abhishek / Adarsh] --> Branch[Git feature branch]
-  Branch --> PR[GitHub Pull Request]
+  User[Student / Faculty] --> Browser[Browser UI]
+  Browser -->|HTTP / JSON| API[Node.js + Express API]
+  API -->|SQL| DB[(PostgreSQL 16)]
+  DB --> Volume[(attendance_db_data volume)]
+  Dev[Team members] --> Branch[Git feature branches]
+  Branch --> PR[Pull request]
   PR --> CI[GitHub Actions]
-  CI --> Test[Automated tests]
-  Test --> Review[Review and merge]
-  Review --> Image[Docker image]
+  CI --> Test[PostgreSQL integration tests]
+  CI --> Image[Docker image build]
   Image --> Compose[Docker Compose]
-  Compose --> App[Express web application]
-  App --> DB[(SQLite persistent volume)]
-  App --> Health[Health endpoint]
+  Compose --> API
 ```
 
-## Evidence to include in the report
-Capture repository branches and commits, pull request review, successful and intentionally failed CI runs, Docker image listing, running containers, and Docker Compose startup. Do not claim a check passed until its GitHub Actions run is successful.
+## 4. Container and network design
+Docker Compose defines two services:
+- `attendance-app`: the AttendTrack web application, exposed on port 3000.
+- `db`: PostgreSQL 16, available to the app on the internal Compose network.
+
+Both services attach to the user-defined bridge network `attendance-net`. The app waits for the database health check before starting. Database files persist in the named volume `attendance_db_data`. The app and database each have health checks.
+
+## 5. DevOps lifecycle
+1. **Plan:** define attendance use cases, delivery tasks and team responsibilities.
+2. **Code:** implement features in Git branches with descriptive commits.
+3. **Build:** install dependencies and construct the container image.
+4. **Test:** run automated API integration tests against PostgreSQL.
+5. **Release:** review pull requests and merge approved changes into the stable branch.
+6. **Deploy:** run the web app and database with Docker Compose.
+7. **Operate:** inspect service status, logs, database persistence and application responses.
+8. **Monitor:** use the API health endpoint, database health check and GitHub Actions results to detect failures.
+
+## 6. Collaboration and feedback
+Each team member should work on a focused branch and open a pull request. The other member reviews the proposed change. CI runs on pushes and pull requests, providing build and test feedback before integration. Review comments and CI failures are resolved before merging.
+
+## 7. Evidence for evaluation
+Capture the actual GitHub repository, branch list, meaningful commit history, pull-request review, merge-conflict creation and resolution, CI failure and recovery, Docker image, running containers, Compose services, network and volume. Include real screenshots from GitHub and the local Docker environment in the report.
