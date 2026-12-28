@@ -14,5 +14,5 @@ test('CI recovery lab: health endpoint returns HTTP 200', async t => {
   });
 
   const response = await fetch(`http://127.0.0.1:${server.address().port}/api/health`);
-  assert.equal(response.status, 503); // Deliberately incorrect: this commit demonstrates a failing CI test.
+  assert.equal(response.status, 200); // Corrected expectation: the health API is healthy.
 });
