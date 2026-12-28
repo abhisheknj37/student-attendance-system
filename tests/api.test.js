@@ -163,7 +163,7 @@ describe('AttendTrack API', () => {
     assert.equal(filtered.status, 200);
     assert.equal(filtered.body.attendance.length, 1);
     assert.equal(filtered.body.attendance[0].student_id, first.id);
-    assert.equal(filtered.body.attendance[0].class_id, 1);
+    assert.equal(Number(filtered.body.attendance[0].class_id), 1);
     assert.equal(invalid.status, 400);
   });
 });
