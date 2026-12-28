@@ -5,6 +5,12 @@ import { initDatabase } from './db.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+function isValidDate(value) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00.000Z');
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 export function createApp({ dbPath = ':memory:' } = {}) {
   const db = initDatabase(dbPath);
   const app = express();
@@ -51,7 +57,7 @@ export function createApp({ dbPath = ':memory:' } = {}) {
     if (!roll || !name || !Number.isInteger(classId) || classId <= 0) {
       return res.status(400).json({ error: 'Roll number, name and valid class_id are required.' });
     }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'Invalid email address.' });
     }
     if (!db.prepare('SELECT id FROM classes WHERE id = ?').get(classId)) {
@@ -66,11 +72,41 @@ export function createApp({ dbPath = ':memory:' } = {}) {
     }
   });
 
+  app.get('/api/attendance', (req, res) => {
+    const filters = [];
+    const params = [];
+    if (req.query.date !== undefined) {
+      const date = String(req.query.date);
+      if (!isValidDate(date)) return res.status(400).json({ error: 'Date must be a valid YYYY-MM-DD date.' });
+      filters.push('a.date = ?');
+      params.push(date);
+    }
+    if (req.query.student_id !== undefined) {
+      const studentId = Number(req.query.student_id);
+      if (!Number.isInteger(studentId) || studentId <= 0) {
+        return res.status(400).json({ error: 'student_id must be a positive integer.' });
+      }
+      filters.push('a.student_id = ?');
+      params.push(studentId);
+    }
+    const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
+    const attendance = db.prepare(`
+      SELECT a.id, a.student_id, s.roll_number, s.name AS student_name,
+             c.code AS class_code, a.date, a.status
+      FROM attendance a
+      JOIN students s ON s.id = a.student_id
+      JOIN classes c ON c.id = s.class_id
+      ${where}
+      ORDER BY a.date DESC, c.code, s.roll_number
+    `).all(...params);
+    res.json({ attendance });
+  });
+
   app.post('/api/attendance', (req, res) => {
     const studentId = Number(req.body?.student_id);
     const date = String(req.body?.date ?? '');
     const status = String(req.body?.status ?? '').toLowerCase();
-    if (!Number.isInteger(studentId) || studentId <= 0 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !['present', 'absent', 'late'].includes(status)) {
+    if (!Number.isInteger(studentId) || studentId <= 0 || !isValidDate(date) || !['present', 'absent', 'late'].includes(status)) {
       return res.status(400).json({ error: 'Valid student_id, date and attendance status are required.' });
     }
     if (!db.prepare('SELECT id FROM students WHERE id = ?').get(studentId)) {
