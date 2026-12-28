@@ -61,8 +61,13 @@
   </section>
   <section>
     <div class="toolbar">
-      <div><h2>Attendance history</h2><label for="history-date">Filter by date</label><input id="history-date" type="date"></div>
-      <div><button id="clear-filter" type="button">Show all records</button></div>
+      <div>
+        <h2>Attendance history</h2>
+        <label for="history-date">Filter by date</label><input id="history-date" type="date">
+        <label for="history-class">Filter by class</label>
+        <select id="history-class"><option value="">All classes</option></select>
+      </div>
+      <div><button id="clear-filter" type="button">Clear filters</button></div>
     </div>
     <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Student</th><th>Roll no.</th><th>Class</th><th>Status</th></tr></thead><tbody id="attendance-rows"><tr><td colspan="5">No records yet.</td></tr></tbody></table></div>
   </section>
@@ -110,14 +115,21 @@
     const selectedClass = classSelect.value;
     classSelect.replaceChildren(option('', 'Select a class'), ...classes.classes.map(c => option(c.id, c.code + ' — ' + c.name)));
     classSelect.value = selectedClass;
+    const historyClass = $('#history-class');
+    const selectedHistoryClass = historyClass.value;
+    historyClass.replaceChildren(option('', 'All classes'), ...classes.classes.map(c => option(c.id, c.code + ' — ' + c.name)));
+    historyClass.value = selectedHistoryClass;
     const studentSelect = $('#attendance-student');
     const selectedStudent = studentSelect.value;
     studentSelect.replaceChildren(option('', 'Select a student'), ...students.students.map(s => option(s.id, s.roll_number + ' — ' + s.name)));
     studentSelect.value = selectedStudent;
   }
 
-  async function refreshAttendance(date = '') {
-    const query = date ? '?date=' + encodeURIComponent(date) : '';
+  async function refreshAttendance(date = '', classId = '') {
+    const params = new URLSearchParams();
+    if (date) params.set('date', date);
+    if (classId) params.set('class_id', classId);
+    const query = params.toString() ? '?' + params.toString() : '';
     const {attendance} = await api('/attendance' + query);
     const body = $('#attendance-rows');
     if (!attendance.length) {
@@ -167,13 +179,17 @@
         student_id:Number($('#attendance-student').value),
         date:$('#attendance-date').value, status:$('#attendance-status').value
       })});
-      message.textContent='Attendance saved.'; await refreshAttendance($('#history-date').value);
+      message.textContent='Attendance saved.'; await refreshAttendance($('#history-date').value, $('#history-class').value);
     } catch (error) { message.textContent=error.message; }
   });
 
-  $('#history-date').addEventListener('change', () => refreshAttendance($('#history-date').value).catch(e => message.textContent=e.message));
+  $('#history-date').addEventListener('change', () =>
+    refreshAttendance($('#history-date').value, $('#history-class').value).catch(e => message.textContent=e.message));
+  $('#history-class').addEventListener('change', () =>
+    refreshAttendance($('#history-date').value, $('#history-class').value).catch(e => message.textContent=e.message));
   $('#clear-filter').addEventListener('click', () => {
     $('#history-date').value='';
+    $('#history-class').value='';
     refreshAttendance().catch(e => message.textContent=e.message);
   });
 

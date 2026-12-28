@@ -143,4 +143,27 @@ describe('AttendTrack API', () => {
     assert.ok(filtered.body.attendance.some(row => row.student_id === student.id));
     assert.equal(invalid.status, 400);
   });
+
+  it('filters attendance history by class and rejects invalid class filters', async () => {
+    const first = await createStudent();
+    const second = await createStudent();
+
+    await request('/api/attendance', {
+      method: 'POST',
+      body: JSON.stringify({ student_id: first.id, date: '2026-12-28', status: 'present' })
+    });
+    await request('/api/attendance', {
+      method: 'POST',
+      body: JSON.stringify({ student_id: second.id, date: '2026-12-28', status: 'absent' })
+    });
+
+    const filtered = await request('/api/attendance?class_id=1');
+    const invalid = await request('/api/attendance?class_id=abc');
+
+    assert.equal(filtered.status, 200);
+    assert.equal(filtered.body.attendance.length, 1);
+    assert.equal(filtered.body.attendance[0].student_id, first.id);
+    assert.equal(Number(filtered.body.attendance[0].class_id), 1);
+    assert.equal(invalid.status, 400);
+  });
 });
