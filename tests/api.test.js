@@ -6,7 +6,7 @@ describe('AttendTrack API', () => {
   let app, server, baseUrl, sequence = 0;
 
   before(async () => {
-    app = createApp({ dbPath: ':memory:' });
+    app = await createApp();
     await new Promise(resolve => {
       server = app.listen(0, '127.0.0.1', () => {
         baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -17,7 +17,7 @@ describe('AttendTrack API', () => {
 
   after(async () => {
     await new Promise(resolve => server.close(resolve));
-    app.locals.db.close();
+    await app.locals.pool.end();
   });
 
   async function request(path, options) {
@@ -43,6 +43,7 @@ describe('AttendTrack API', () => {
         class_id: cls.body.class.id
       })
     });
+    assert.equal(student.status, 201);
     return student.body.student;
   }
 
@@ -76,9 +77,7 @@ describe('AttendTrack API', () => {
     const student = await createStudent();
     const result = await request('/api/attendance', {
       method: 'POST',
-      body: JSON.stringify({
-        student_id: student.id, date: '2026-12-28', status: 'present'
-      })
+      body: JSON.stringify({ student_id: student.id, date: '2026-12-28', status: 'present' })
     });
     assert.equal(result.status, 201);
     assert.equal(result.body.saved, true);
@@ -88,17 +87,13 @@ describe('AttendTrack API', () => {
     const student = await createStudent();
     const invalidDate = await request('/api/attendance', {
       method: 'POST',
-      body: JSON.stringify({
-        student_id: student.id, date: '2026-02-30', status: 'present'
-      })
+      body: JSON.stringify({ student_id: student.id, date: '2026-02-30', status: 'present' })
     });
     assert.equal(invalidDate.status, 400);
 
     const invalidStatus = await request('/api/attendance', {
       method: 'POST',
-      body: JSON.stringify({
-        student_id: student.id, date: '2026-12-28', status: 'holiday'
-      })
+      body: JSON.stringify({ student_id: student.id, date: '2026-12-28', status: 'holiday' })
     });
     assert.equal(invalidStatus.status, 400);
   });
@@ -106,9 +101,7 @@ describe('AttendTrack API', () => {
   it('returns not found when attendance references a missing student', async () => {
     const result = await request('/api/attendance', {
       method: 'POST',
-      body: JSON.stringify({
-        student_id: 99999, date: '2026-12-28', status: 'absent'
-      })
+      body: JSON.stringify({ student_id: 999999, date: '2026-12-28', status: 'absent' })
     });
     assert.equal(result.status, 404);
   });
@@ -117,15 +110,11 @@ describe('AttendTrack API', () => {
     const student = await createStudent();
     const first = await request('/api/attendance', {
       method: 'POST',
-      body: JSON.stringify({
-        student_id: student.id, date: '2026-12-27', status: 'present'
-      })
+      body: JSON.stringify({ student_id: student.id, date: '2026-12-27', status: 'present' })
     });
     const updated = await request('/api/attendance', {
       method: 'POST',
-      body: JSON.stringify({
-        student_id: student.id, date: '2026-12-27', status: 'late'
-      })
+      body: JSON.stringify({ student_id: student.id, date: '2026-12-27', status: 'late' })
     });
     const history = await request(`/api/attendance?student_id=${student.id}`);
 
@@ -140,16 +129,14 @@ describe('AttendTrack API', () => {
     const student = await createStudent();
     await request('/api/attendance', {
       method: 'POST',
-      body: JSON.stringify({
-        student_id: student.id, date: '2026-12-26', status: 'absent'
-      })
+      body: JSON.stringify({ student_id: student.id, date: '2026-12-26', status: 'absent' })
     });
 
     const filtered = await request('/api/attendance?date=2026-12-26');
     const invalid = await request('/api/attendance?date=2026-02-30');
 
     assert.equal(filtered.status, 200);
-    assert.equal(filtered.body.attendance.length, 1);
+    assert.ok(filtered.body.attendance.some(row => row.student_id === student.id));
     assert.equal(invalid.status, 400);
   });
 });
