@@ -93,7 +93,7 @@ export async function createApp({ databaseUrl } = {}) {
         return res.status(400).json({ error: 'student_id must be a positive integer.' });
       }
       params.push(studentId);
-      filters.push('a.student_id = 
+      filters.push(`a.student_id = $${params.length}`);
     }
     if (req.query.class_id !== undefined) {
       const classId = Number(req.query.class_id);
@@ -101,7 +101,7 @@ export async function createApp({ databaseUrl } = {}) {
         return res.status(400).json({ error: 'class_id must be a positive integer.' });
       }
       params.push(classId);
-      filters.push('s.class_id = 
+      filters.push(`s.class_id = $${params.length}`);
     }
     const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
     const result = await pool.query(`
