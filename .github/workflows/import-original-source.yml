@@ -1,6 +1,8 @@
 name: Import original AttendTrack source
 
 on:
+  push:
+    branches: [feature/original-source-import]
   workflow_dispatch:
 
 permissions:
