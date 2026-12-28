@@ -52,4 +52,22 @@ describe('AttendTrack API', () => {
     assert.equal(student.status, 201);
     assert.equal(student.body.student.roll_number, 'MA01');
   });
+  
+  it('records attendance for a student on a valid date', async () => {
+    const cls = await request('/api/classes', {
+      method:'POST', body:JSON.stringify({code:'CS-202', name:'Algorithms'})
+    });
+    const student = await request('/api/students', {
+      method:'POST', body:JSON.stringify({
+        roll_number:'CS202-01', name:'Ravi Kumar', class_id:cls.body.class.id
+      })
+    });
+    const result = await request('/api/attendance', {
+      method:'POST', body:JSON.stringify({
+        student_id:student.body.student.id, date:'2026-12-28', status:'present'
+      })
+    });
+    assert.equal(result.status, 201);
+    assert.equal(result.body.saved, true);
+  });
 });
