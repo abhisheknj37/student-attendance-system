@@ -3,15 +3,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: student-attendance-system
+    container_name: student-attendance-app
     ports:
       - "3000:3000"
     environment:
-      - NODE_ENV=production
-      - PORT=3000
-      - DB_PATH=/app/data/attendance.db
-    volumes:
-      - attendance_data:/app/data
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://attendtrack:attendtrack@db:5432/attendtrack
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - attendance-net
     restart: unless-stopped
@@ -20,10 +21,28 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 10s
+      start_period: 15s
+
+  db:
+    image: postgres:16-alpine
+    container_name: student-attendance-db
+    environment:
+      POSTGRES_DB: attendtrack
+      POSTGRES_USER: attendtrack
+      POSTGRES_PASSWORD: attendtrack
+    volumes:
+      - attendance_db_data:/var/lib/postgresql/data
+    networks:
+      - attendance-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U attendtrack -d attendtrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  attendance_data:
+  attendance_db_data:
 
 networks:
   attendance-net:
