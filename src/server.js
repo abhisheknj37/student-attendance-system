@@ -6,7 +6,7 @@ import { initDatabase } from './db.js';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 function isValidDate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + 'T00:00:00.000Z');
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
@@ -61,7 +61,7 @@ export async function createApp({ databaseUrl } = {}) {
     if (!roll || !name || !Number.isInteger(classId) || classId <= 0) {
       return res.status(400).json({ error: 'Roll number, name and valid class_id are required.' });
     }
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'Invalid email address.' });
     }
     const cls = await pool.query('SELECT id FROM classes WHERE id = $1', [classId]);
