@@ -20,7 +20,7 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Persistent volume | `attendance_db_data` in Compose | Configured; local volume screenshot pending |
 | User-defined bridge network | `attendance-net` in Compose | Configured; local network screenshot pending |
 | Registry publication | GHCR package page and tag | Published successfully; workflow run 52315131167 pushed `main` and `latest`. Confirm package visibility/access settings in GitHub Packages. |
-| Report | 10-12 page report with genuine screenshots | 12-page report prepared; local Docker screenshots still required |
+| Report | 10-12 page report with genuine screenshots | 12-page report prepared; refresh with final merge and GHCR evidence, then insert genuine local Docker screenshots |
 | Presentation | 10-minute demonstration slides | Prepared |
 | Live demo | Run application and explain pipeline | Pending team delivery |
 
