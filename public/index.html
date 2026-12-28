@@ -5,19 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AttendTrack | Student Attendance</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f7fb;color:#172033}
-    header{background:#172b4d;color:white;padding:24px max(5vw,20px)}main{max-width:980px;margin:32px auto;padding:0 20px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
-    section{background:white;padding:22px;border-radius:14px;box-shadow:0 5px 22px #182b4b12}
-    h1,h2{margin-top:0}label{display:block;margin:12px 0 5px}input,button{font:inherit;padding:10px 12px;border-radius:8px}
-    input{width:100%;border:1px solid #cbd5e1}button{margin-top:14px;border:0;background:#2563eb;color:white;cursor:pointer}
-    li{padding:8px 0;border-bottom:1px solid #e5eaf2}.muted{color:#64748b}#message{min-height:24px}
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f3f6fb;color:#172033}
+    header{background:#172b4d;color:#fff;padding:24px max(5vw,20px)}
+    main{max-width:1120px;margin:32px auto;padding:0 20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+    section{background:#fff;padding:22px;border-radius:14px;box-shadow:0 5px 22px #182b4b12;margin-bottom:18px}
+    h1,h2{margin:0 0 12px}label{display:block;margin:12px 0 5px}
+    input,select,button{font:inherit;padding:10px 12px;border-radius:8px}
+    input,select{width:100%;border:1px solid #cbd5e1;background:#fff}
+    button{margin-top:14px;border:0;background:#2563eb;color:#fff;cursor:pointer}
+    button:hover{background:#1d4ed8}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf2}
+    th{background:#f8fafc}.muted{color:#64748b}#message{min-height:24px}
+    .toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+    .toolbar>div{min-width:200px;flex:1}
+    .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e0edff;color:#1e40af;font-size:13px}
+    @media(max-width:600px){table{font-size:13px}th,td{padding:7px}}
   </style>
 </head>
 <body>
 <header><h1>AttendTrack</h1><div>Student Attendance Management System</div></header>
 <main>
-  <p class="muted">Manage classes and student records from one simple dashboard.</p>
+  <p class="muted">Manage classes, students and daily attendance from one dashboard.</p>
   <div class="grid">
     <section>
       <h2>Add a class</h2>
@@ -34,20 +45,40 @@
         <label for="roll">Roll number</label><input id="roll" required>
         <label for="student-name">Student name</label><input id="student-name" required>
         <label for="email">Email</label><input id="email" type="email">
-        <label for="class-id">Class ID</label><input id="class-id" type="number" min="1" required>
+        <label for="class-id">Class</label><select id="class-id" required><option value="">Select a class</option></select>
         <button>Add student</button>
       </form>
     </section>
   </div>
-  <section style="margin-top:18px">
-    <h2>Classes</h2><ul id="classes"></ul>
-    <h2>Students</h2><ul id="students"></ul>
-    <p id="message" role="status" class="muted"></p>
+  <section>
+    <h2>Mark attendance</h2>
+    <form id="attendance-form" class="grid">
+      <div><label for="attendance-student">Student</label><select id="attendance-student" required><option value="">Select a student</option></select></div>
+      <div><label for="attendance-date">Date</label><input id="attendance-date" type="date" required></div>
+      <div><label for="attendance-status">Status</label><select id="attendance-status" required><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option></select></div>
+      <div><button>Save attendance</button></div>
+    </form>
   </section>
+  <section>
+    <div class="toolbar">
+      <div><h2>Attendance history</h2><label for="history-date">Filter by date</label><input id="history-date" type="date"></div>
+      <div><button id="clear-filter" type="button">Show all records</button></div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Student</th><th>Roll no.</th><th>Class</th><th>Status</th></tr></thead><tbody id="attendance-rows"><tr><td colspan="5">No records yet.</td></tr></tbody></table></div>
+  </section>
+  <div class="grid">
+    <section><h2>Classes</h2><ul id="classes"></ul></section>
+    <section><h2>Students</h2><ul id="students"></ul></section>
+  </div>
+  <p id="message" role="status" aria-live="polite" class="muted"></p>
 </main>
 <script>
-  const message = document.querySelector('#message');
-  async function api(path, options) {
+  const $ = selector => document.querySelector(selector);
+  const message = $('#message');
+  const today = new Date().toISOString().slice(0, 10);
+  $('#attendance-date').value = today;
+
+  async function api(path, options = {}) {
     const response = await fetch('/api' + path, {
       headers: {'Content-Type':'application/json'}, ...options
     });
@@ -55,37 +86,98 @@
     if (!response.ok) throw new Error(data.error || 'Request failed');
     return data;
   }
+
+  function option(value, label) {
+    const item = document.createElement('option');
+    item.value = value;
+    item.textContent = label;
+    return item;
+  }
+
   async function refresh() {
     const [classes, students] = await Promise.all([api('/classes'), api('/students')]);
-    document.querySelector('#classes').innerHTML = classes.classes.map(c =>
-      '<li><strong>' + c.code + '</strong> — ' + c.name + ' (ID: ' + c.id + ')</li>').join('') || '<li>No classes yet.</li>';
-    document.querySelector('#students').innerHTML = students.students.map(s =>
-      '<li>' + s.roll_number + ' — ' + s.name + ' (' + s.class_code + ')</li>').join('') || '<li>No students yet.</li>';
+    $('#classes').replaceChildren(...classes.classes.map(c => {
+      const li = document.createElement('li');
+      li.textContent = c.code + ' — ' + c.name + ' (ID: ' + c.id + ')';
+      return li;
+    }));
+    $('#students').replaceChildren(...students.students.map(s => {
+      const li = document.createElement('li');
+      li.textContent = s.roll_number + ' — ' + s.name + ' (' + s.class_code + ')';
+      return li;
+    }));
+    const classSelect = $('#class-id');
+    const selectedClass = classSelect.value;
+    classSelect.replaceChildren(option('', 'Select a class'), ...classes.classes.map(c => option(c.id, c.code + ' — ' + c.name)));
+    classSelect.value = selectedClass;
+    const studentSelect = $('#attendance-student');
+    const selectedStudent = studentSelect.value;
+    studentSelect.replaceChildren(option('', 'Select a student'), ...students.students.map(s => option(s.id, s.roll_number + ' — ' + s.name)));
+    studentSelect.value = selectedStudent;
   }
-  document.querySelector('#class-form').addEventListener('submit', async event => {
+
+  async function refreshAttendance(date = '') {
+    const query = date ? '?date=' + encodeURIComponent(date) : '';
+    const {attendance} = await api('/attendance' + query);
+    const body = $('#attendance-rows');
+    if (!attendance.length) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 5; cell.textContent = 'No attendance records found.';
+      row.append(cell); body.replaceChildren(row); return;
+    }
+    body.replaceChildren(...attendance.map(record => {
+      const row = document.createElement('tr');
+      [String(record.date).slice(0,10), record.student_name, record.roll_number, record.class_code, record.status]
+        .forEach((value, index) => {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          if (index === 4) { const pill = document.createElement('span'); pill.className='pill'; pill.textContent=value; cell.replaceChildren(pill); }
+          row.append(cell);
+        });
+      return row;
+    }));
+  }
+
+  $('#class-form').addEventListener('submit', async event => {
     event.preventDefault();
     try {
       await api('/classes', {method:'POST', body:JSON.stringify({
-        code:document.querySelector('#code').value,
-        name:document.querySelector('#class-name').value,
-        instructor:document.querySelector('#instructor').value
+        code:$('#code').value, name:$('#class-name').value, instructor:$('#instructor').value
       })});
-      event.target.reset(); message.textContent = 'Class added.'; await refresh();
-    } catch (error) { message.textContent = error.message; }
+      event.target.reset(); message.textContent='Class added.'; await refresh();
+    } catch (error) { message.textContent=error.message; }
   });
-  document.querySelector('#student-form').addEventListener('submit', async event => {
+
+  $('#student-form').addEventListener('submit', async event => {
     event.preventDefault();
     try {
       await api('/students', {method:'POST', body:JSON.stringify({
-        roll_number:document.querySelector('#roll').value,
-        name:document.querySelector('#student-name').value,
-        email:document.querySelector('#email').value,
-        class_id:Number(document.querySelector('#class-id').value)
+        roll_number:$('#roll').value, name:$('#student-name').value,
+        email:$('#email').value, class_id:Number($('#class-id').value)
       })});
-      event.target.reset(); message.textContent = 'Student added.'; await refresh();
-    } catch (error) { message.textContent = error.message; }
+      event.target.reset(); message.textContent='Student added.'; await refresh();
+    } catch (error) { message.textContent=error.message; }
   });
-  refresh().catch(error => { message.textContent = error.message; });
+
+  $('#attendance-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      await api('/attendance', {method:'POST', body:JSON.stringify({
+        student_id:Number($('#attendance-student').value),
+        date:$('#attendance-date').value, status:$('#attendance-status').value
+      })});
+      message.textContent='Attendance saved.'; await refreshAttendance($('#history-date').value);
+    } catch (error) { message.textContent=error.message; }
+  });
+
+  $('#history-date').addEventListener('change', () => refreshAttendance($('#history-date').value).catch(e => message.textContent=e.message));
+  $('#clear-filter').addEventListener('click', () => {
+    $('#history-date').value='';
+    refreshAttendance().catch(e => message.textContent=e.message);
+  });
+
+  Promise.all([refresh(), refreshAttendance()]).catch(error => { message.textContent=error.message; });
 </script>
 </body>
 </html>
