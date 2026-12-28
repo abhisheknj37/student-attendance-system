@@ -10,6 +10,22 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: attendtrack
+          POSTGRES_USER: attendtrack
+          POSTGRES_PASSWORD: attendtrack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U attendtrack -d attendtrack"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://attendtrack:attendtrack@localhost:5432/attendtrack
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
