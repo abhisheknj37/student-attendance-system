@@ -67,9 +67,9 @@ Do not commit `.env`, credentials, database files, or generated dependencies.
 
 ## Publish to GitHub Container Registry
 
-The workflow `.github/workflows/docker-publish.yml` publishes an image to GHCR when code is pushed to `main`, a tag matching `v*` is pushed, or the workflow is manually started.
+The workflow `.github/workflows/docker-publish.yml` publishes an image to GHCR when code is pushed to `main`, a tag matching `v*` is pushed, or the workflow is manually started from the `main` branch.
 
-1. Merge the reviewed application into `main` to trigger publication automatically, push a version tag such as `git tag v1.0.0 && git push origin v1.0.0`, or run the workflow manually.
+1. Merge the reviewed application into `main` to trigger publication automatically, push a version tag such as `git tag v1.0.0 && git push origin v1.0.0`, or manually run the workflow with `main` selected as the branch.
 2. Open the repository's Actions tab and confirm the **Publish container image** run succeeds.
 3. Open the repository owner's Packages page and verify the package and tag exist.
 4. Record the package URL and tag in the report.

@@ -45,7 +45,7 @@ Both services attach to the user-defined bridge network `attendance-net`. Databa
 8. **Monitor:** use API/database health checks and GitHub Actions outcomes.
 
 ## 6. Collaboration model
-Abhishek and Adarsh use individual GitHub accounts. Each member creates focused feature branches, pushes meaningful commits and opens pull requests. The other member is expected to review the code and leave a genuine review comment. CI results are checked before merging. The current repository records the main feature PR as awaiting Adarsh's review; the class-filter PR was integrated into the development branch after CI passed.
+Abhishek and Adarsh use individual GitHub accounts. Each member creates focused feature branches, pushes meaningful commits and opens pull requests. The other member is expected to review the code and leave a genuine review comment. CI results are checked before merging. The class-filter PR was integrated into the development branch after CI passed. PR #5 is the clean integration of the validated PostgreSQL application into `main`, with CI passing; verify the review and merge status in GitHub.
 
 ## 7. Evaluation evidence
-Capture genuine evidence of repository branches and commits, peer review, an actual merge-conflict exercise and resolution, CI failure and recovery, Docker image, running containers, Compose services, bridge network and persistent volume. Include local screenshots from the team environment in the final report. Do not substitute placeholder images for actual command output.
+Capture genuine evidence of repository branches and commits, the PR #5 peer review, an actual merge-conflict exercise and resolution, CI failure and recovery, Docker image, running containers, Compose services, bridge network and persistent volume. Include local screenshots from the team environment in the final report. Do not substitute placeholder images for actual command output.

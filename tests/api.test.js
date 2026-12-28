@@ -57,6 +57,17 @@ describe('AttendTrack API', () => {
     assert.equal(result.body.status, 'ok');
   });
 
+  it('rejects malformed JSON with a client error', async () => {
+    const response = await fetch(baseUrl + '/api/classes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"code":'
+    });
+    const body = await response.json();
+    assert.equal(response.status, 400);
+    assert.equal(body.error, 'Invalid JSON request body.');
+  });
+
   it('creates a class and rejects duplicate class codes', async () => {
     const created = await request('/api/classes', {
       method: 'POST',

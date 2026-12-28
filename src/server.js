@@ -135,8 +135,14 @@ export async function createApp({ databaseUrl } = {}) {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
   app.use(express.static(resolve(root, 'public')));
   app.use((error, _req, res, _next) => {
-    console.error(error);
-    res.status(500).json({ error: 'Internal server error.' });
+    const status = error.status === 400 || error.status === 413 ? error.status : 500;
+    if (status === 500) console.error(error);
+    const message = status === 400
+      ? 'Invalid JSON request body.'
+      : status === 413
+        ? 'Request body is too large.'
+        : 'Internal server error.';
+    res.status(status).json({ error: message });
   });
   app.locals.pool = pool;
   return app;

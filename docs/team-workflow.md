@@ -10,7 +10,7 @@
 - Use descriptive commit messages that explain the change.
 - Make commits while signed into the GitHub account of the person who actually performed the work.
 - Open a pull request with a clear scope, testing notes and screenshots where relevant.
-- The other member reviews the code and submits a genuine review/comment. A review request alone does not satisfy this requirement.
+- The other member should personally inspect the code and submit a genuine review/comment. A review request alone does not satisfy this requirement. A delegated or AI-assisted review must be disclosed and may not meet a faculty requirement for independent peer review.
 - Address feedback and verify green CI before merging.
 - Do not create artificial commits, fake reviews or fabricated evidence to inflate contribution history.
 
@@ -35,7 +35,8 @@ Use `docs/merge-conflict-lab.md`. Both team members must create separate branche
 
 ## Current integration record
 - PR #3 (Adarsh class attendance filter): merged into `feature/devops-ci-docker` after the full CI run passed. Eight commits are attributed to AdarshBH23. Abhishek's review action is recorded.
-- PR #1 (main application and DevOps pipeline): open and awaiting a genuine review from Adarsh; merge to `main` is still pending.
+- PR #1 (earlier main application PR): closed without merging after `main` received a separate SQLite upload.
+- PR #5 (clean main integration): integrates the validated PostgreSQL application into `main`; CI passed. A delegated technical review may be submitted using the connected Adarsh account at the repository owner's request; it must be labelled AI-assisted and is not independent personal attestation by Adarsh.
 - PR #2 (earlier documentation branch): superseded by the consolidated documentation branch.
 - PR #4 (final documentation update): merged into `feature/devops-ci-docker` after CI passed.
-- The latest app CI run for `c36b97f` passed, and the GHCR workflow has been configured for pushes to `main` and version tags.
+- PR #5 latest integration CI passed at run `52313627452`. The GHCR workflow is configured for pushes to `main` and version tags. Verify package publication after merge.

@@ -50,7 +50,7 @@ See [docs/api.md](docs/api.md) for endpoint details. The attendance history endp
 ## CI/CD
 The **Student Attendance CI** workflow runs automated PostgreSQL-backed API tests, validates Docker Compose, builds a Docker image, starts the Compose stack, and checks the health endpoint. Pushes to `main` and `feature/**` branches trigger CI; pull requests targeting `main` also trigger it.
 
-The **Publish container image** workflow is configured to publish to GHCR on pushes to `main`, on a `v*` version tag, or manual dispatch. Verify the workflow run and package before claiming publication complete. See [docs/deployment-runbook.md](docs/deployment-runbook.md). Registry publication is only complete after the workflow succeeds and the package is visible.
+The **Publish container image** workflow is configured to publish to GHCR on pushes to `main`, on a `v*` version tag, or manual dispatch from the `main` branch. Verify the workflow run and package before claiming publication complete. See [docs/deployment-runbook.md](docs/deployment-runbook.md). Registry publication is only complete after the workflow succeeds and the package is visible.
 
 ## Team workflow
 1. Create a focused feature branch.
