@@ -5,7 +5,7 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Assignment requirement | Evidence to collect | Status |
 |---|---|---|
 | Remote repository | Public repository and source tree | Available |
-| Meaningful commits | Git commit history (minimum 25) | Available; PR #1 contains 62 commits (49 Abhishek, 8 Adarsh); development branch history contains 58 (50 Abhishek, 8 Adarsh), including the initial repository commit |
+| Meaningful commits | Git commit history (minimum 25) | Available; PR #1 contains 62 commits: 54 attributed to Abhishek and 8 to Adarsh |
 | Feature branches | GitHub branch list with at least two feature branches | Available |
 | Two-member collaboration | Individual account commits and genuine review comments | Partial; Adarsh has 8 individually attributed commits in PR #3; PR #1 still awaits his review |
 | Pull-request review comment | Review submitted by the other team member | Pending for PR #1 |
@@ -26,7 +26,7 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 
 ## Latest PR-head CI
 
-- Commit `ad9a2041104593036b2ce5f5f035da2b37f12cb6`: [pull-request run 52308039212](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52308039212) and [push run 52308035019](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52308035019), both successful.
+- Commit `c62c8f5d6ba3f956ab463f1e6ea6298e12f7800b`: [pull-request run 52308539104](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52308539104) and [push run 52308528896](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52308528896), both successful.
 
 ## Verified GitHub Actions runs
 
