@@ -51,7 +51,7 @@ export function createApp({ dbPath = ':memory:' } = {}) {
     if (!roll || !name || !Number.isInteger(classId) || classId <= 0) {
       return res.status(400).json({ error: 'Roll number, name and valid class_id are required.' });
     }
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: 'Invalid email address.' });
     }
     if (!db.prepare('SELECT id FROM classes WHERE id = ?').get(classId)) {
