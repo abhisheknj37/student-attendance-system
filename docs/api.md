@@ -1,6 +1,6 @@
 # AttendTrack API reference
 
-Base URL (local): `http://localhost:3000`
+Base URL: `http://localhost:3000`
 
 All request and response bodies use JSON. The API currently has no authentication layer; run it only in a trusted development/demo environment.
 
@@ -8,7 +8,7 @@ All request and response bodies use JSON. The API currently has no authenticatio
 
 ### `GET /api/health`
 
-Returns `200` with `{"status":"ok"}` when the database responds to a simple query.
+Returns `200` with `{"status":"ok"}` when PostgreSQL responds to a query.
 
 ## Classes
 
@@ -49,7 +49,7 @@ Request:
 {"student_id":1,"date":"2026-12-28","status":"present"}
 ```
 
-Allowed status values: `present`, `absent`, or `late`. Date must be a real calendar date in `YYYY-MM-DD` format. A repeated student/date pair updates the existing status rather than creating a duplicate. Success returns `201` with `{"saved":true}`. Invalid input returns `400`; unknown student returns `404`.
+Allowed status values: `present`, `absent`, or `late`. Date must be a real calendar date in `YYYY-MM-DD` format. Repeated student/date pairs update the existing status. Success returns `201` with `{"saved":true}`. Invalid input returns `400`; unknown student returns `404`.
 
 ### `GET /api/attendance`
 
