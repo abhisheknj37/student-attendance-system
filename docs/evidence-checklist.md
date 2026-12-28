@@ -24,6 +24,10 @@ This checklist separates evidence already verified by GitHub Actions from eviden
 | Presentation | 10-minute demonstration slides | Prepared |
 | Live demo | Run application and explain pipeline | Pending team delivery |
 
+## Latest PR-head CI
+
+- Commit `ad9a2041104593036b2ce5f5f035da2b37f12cb6`: [pull-request run 52308039212](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52308039212) and [push run 52308035019](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52308035019), both successful.
+
 ## Verified GitHub Actions runs
 
 - Main development branch: [run 52270141864](https://github.com/abhisheknj37/student-attendance-system/actions/runs/52270141864)
